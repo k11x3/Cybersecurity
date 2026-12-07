@@ -1,114 +1,78 @@
 /* =====================================================
    صفحة تسجيل الدخول
+   خلفية بيضاء ومربع دخول واحد في المنتصف
    ===================================================== */
 
-/* تقسيم الصفحة إلى عمودين */
 .login-page {
   min-height: 100vh;
-  display: grid;
-  grid-template-columns: 44% 1fr;
+  background: #ffffff;
 }
 
-/* ---------- قسم التعريف بالنظام ---------- */
-.login-brand {
-  background: var(--sidebar-bg);
-  color: var(--sidebar-text);
-  padding: 56px 56px 32px;
+.login-wrap {
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 18px;
+}
+
+/* ---------- المربع ---------- */
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 40px 36px 34px;
+  box-shadow: 0 2px 6px rgba(30, 35, 32, 0.04),
+              0 12px 32px rgba(30, 35, 32, 0.06);
+}
+
+/* رأس المربع: الشعار والعنوان في المنتصف */
+.login-head {
+  text-align: center;
+  margin-bottom: 28px;
 }
 
 .login-logo {
-  width: 54px;
-  height: 54px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.1);
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 16px;
+  background: var(--primary);
   color: #ffffff;
   display: grid;
   place-items: center;
-  margin-bottom: 22px;
 }
 
-.login-brand h1 {
-  color: #ffffff;
-  font-size: 30px;
-}
-
-.login-tagline {
-  font-size: 16px;
-  margin-top: 4px;
-}
-
-.login-points {
-  list-style: none;
-  padding: 0;
-  margin: 40px 0 0;
-}
-
-.login-points li {
-  position: relative;
-  padding: 10px 26px 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  font-size: 14.5px;
-}
-
-/* علامة صغيرة قبل كل نقطة */
-.login-points li::before {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: 18px;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: var(--sage);
-}
-
-.login-copy {
-  font-size: 13px;
-  color: var(--sage);
-}
-
-/* ---------- نموذج الدخول ---------- */
-.login-main {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32px 20px;
-}
-
-.login-card {
-  width: 100%;
-  max-width: 400px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 32px 28px;
-  box-shadow: var(--shadow);
-}
-
-.login-card h2 {
+.login-head h1 {
   font-size: 22px;
+  margin-bottom: 6px;
 }
 
-.login-card > .muted {
-  margin-bottom: 22px;
-  font-size: 14px;
+.login-head .muted {
+  font-size: 13.5px;
 }
 
-/* حقل كلمة المرور مع زر الإظهار */
+/* ---------- الحقول ---------- */
+.login-card .field input {
+  min-height: 48px;
+  border-radius: 12px;
+  padding-inline: 14px;
+}
+
 .password-box {
   position: relative;
 }
 
-.password-box input {
-  padding-left: 72px;
+.login-card .password-box input {
+  padding-left: 76px;
 }
 
 .toggle-pass {
   position: absolute;
-  left: 6px;
+  left: 8px;
   top: 50%;
   transform: translateY(-50%);
   border: 0;
@@ -116,8 +80,8 @@
   color: var(--primary);
   font: inherit;
   font-size: 12.5px;
-  padding: 4px 10px;
-  border-radius: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
   cursor: pointer;
 }
 
@@ -125,50 +89,48 @@
   font-size: 12.5px;
   color: var(--danger);
   margin-top: 4px;
-  min-height: 0;
 }
 
 .field.invalid input {
   border-color: var(--danger);
 }
 
+/* زر الدخول */
 .btn-block {
   width: 100%;
-  min-height: 44px;
-  margin-top: 8px;
+  min-height: 48px;
+  margin-top: 10px;
+  border-radius: 999px;
   font-size: 15px;
+}
+
+.login-card .form-error {
+  border-radius: 12px;
 }
 
 .setup-note {
   margin-top: 18px;
   padding: 10px 12px;
-  border-radius: var(--radius);
+  border-radius: 12px;
   background: var(--warning-soft);
   color: var(--warning);
   font-size: 13.5px;
   text-align: center;
 }
 
-/* ---------- الشاشات الصغيرة ---------- */
-@media (max-width: 900px) {
-  .login-page {
-    grid-template-columns: 1fr;
-  }
+/* ملاحظة صغيرة أسفل المربع */
+.login-foot {
+  margin-top: 20px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
 
-  .login-brand {
-    padding: 28px 24px;
-  }
-
-  .login-points,
-  .login-copy {
-    display: none;
-  }
-
-  .login-logo {
-    margin-bottom: 12px;
-  }
-
-  .login-brand h1 {
-    font-size: 24px;
+/* ---------- الشاشات الصغيرة: المربع يملأ العرض بلا إطار ---------- */
+@media (max-width: 480px) {
+  .login-card {
+    border: 0;
+    box-shadow: none;
+    padding: 24px 6px;
   }
 }

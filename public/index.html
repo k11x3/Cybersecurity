@@ -9,35 +9,21 @@
 </head>
 <body class="login-page">
 
-  <!-- قسم التعريف بالنظام -->
-  <section class="login-brand">
-    <div class="login-brand-inner">
-      <div class="login-logo">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="1.8"
-             stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/>
-          <path d="M9 12l2 2 4-4"/>
-        </svg>
-      </div>
-      <h1>حصين</h1>
-      <p class="login-tagline">نظام إدارة السياسات الأمنية والامتثال</p>
-
-      <ul class="login-points">
-        <li>إدارة السياسات الأمنية وإصداراتها من مكان واحد</li>
-        <li>متابعة التزام الموظفين وإقرارهم بالسياسات</li>
-        <li>تسجيل الحوادث الأمنية ومتابعة معالجتها</li>
-        <li>تقارير جاهزة للطباعة والتصدير</li>
-      </ul>
-    </div>
-    <p class="login-copy">الدخول متاح للحسابات المعتمدة من مدير النظام فقط</p>
-  </section>
-
-  <!-- نموذج تسجيل الدخول -->
-  <main class="login-main">
+  <main class="login-wrap">
+    <!-- مربع تسجيل الدخول في منتصف الصفحة -->
     <form class="login-card" id="loginForm" novalidate>
-      <h2>تسجيل الدخول</h2>
-      <p class="muted">أدخل بيانات حسابك للمتابعة</p>
+      <div class="login-head">
+        <div class="login-logo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <h1>تسجيل الدخول</h1>
+        <p class="muted">حصين · نظام إدارة السياسات الأمنية والامتثال</p>
+      </div>
 
       <div class="form-error hidden" id="loginError"></div>
 
@@ -67,6 +53,8 @@
         <a href="setup.html">ابدأ الإعداد الأولي</a>
       </div>
     </form>
+
+    <p class="login-foot">الدخول متاح للحسابات المعتمدة من مدير النظام فقط</p>
   </main>
 
   <script src="assets/js/common.js"></script>
