@@ -27,9 +27,8 @@
     <main class="page-content">
 
       <!-- سياساتي: السياسات المسندة للمستخدم الحالي -->
-      <section class="panel">
+      <section class="panel" id="mySection">
         <div class="panel-head">
-          <span class="panel-icon" data-icon="policy" data-size="20"></span>
           <div>
             <h2>السياسات المسندة إليّ</h2>
             <p>اقرأ كل سياسة ثم أكّد الإقرار بالاطلاع عليها</p>
@@ -47,28 +46,28 @@
         <!-- إحصائيات الامتثال -->
         <section class="stat-grid section-gap">
           <div class="stat tone-green">
-            <span class="stat-icon" data-icon="check" data-size="22"></span>
+            <span class="stat-icon" data-icon="ok" data-size="20"></span>
             <div class="stat-body">
               <div class="stat-label">موظفون ملتزمون بالكامل</div>
               <div class="stat-value" id="sCompliant">—</div>
             </div>
           </div>
           <div class="stat tone-red">
-            <span class="stat-icon" data-icon="incident" data-size="22"></span>
+            <span class="stat-icon" data-icon="warn" data-size="20"></span>
             <div class="stat-body">
               <div class="stat-label">موظفون لديهم مخالفات</div>
               <div class="stat-value" id="sNonCompliant">—</div>
             </div>
           </div>
           <div class="stat tone-amber">
-            <span class="stat-icon" data-icon="audit" data-size="22"></span>
+            <span class="stat-icon" data-icon="hourglass" data-size="20"></span>
             <div class="stat-body">
               <div class="stat-label">إقرارات معلقة</div>
               <div class="stat-value" id="sPending">—</div>
             </div>
           </div>
           <div class="stat tone-green">
-            <span class="stat-icon" data-icon="percent" data-size="22"></span>
+            <span class="stat-icon" data-icon="pie" data-size="20"></span>
             <div class="stat-body">
               <div class="stat-label">نسبة الامتثال</div>
               <div class="stat-value" id="sPercent">—</div>
@@ -77,19 +76,9 @@
           </div>
         </section>
 
-        <!-- حالة الامتثال لكل سياسة -->
-        <section class="panel section-gap">
-          <div class="panel-head">
-            <span class="panel-icon" data-icon="reports" data-size="20"></span>
-            <h2>حالة الامتثال حسب السياسة</h2>
-          </div>
-          <div class="panel-body policy-bars" id="policyBars"></div>
-        </section>
-
         <!-- جدول سجلات الامتثال -->
         <section class="panel section-gap">
           <div class="panel-head">
-            <span class="panel-icon" data-icon="compliance" data-size="20"></span>
             <h2>سجلات الامتثال</h2>
           </div>
           <div class="toolbar">

@@ -494,17 +494,6 @@ svg {
   color: var(--text-muted);
 }
 
-.panel-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--primary-soft);
-  color: var(--primary);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
 .panel-body {
   padding: 18px 20px;
 }
@@ -520,44 +509,34 @@ svg {
   gap: 16px;
 }
 
-/* البطاقة: مربع الأيقونة بجانب الرقم والعنوان */
+/* البطاقة: العنوان في الأعلى والرقم تحته، وأيقونة صغيرة في الزاوية */
 .stat {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 18px;
-  box-shadow: var(--shadow);
-}
-
-.stat-body {
-  flex: 1;
-  min-width: 0;
+  padding: 16px 18px;
 }
 
 .stat-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  background: var(--slate-soft);
-  color: var(--slate);
+  position: absolute;
+  top: 15px;
+  left: 16px;
+  color: var(--text-muted);
+  opacity: 0.85;
 }
 
 .stat-label {
   font-size: 13px;
   color: var(--text-muted);
+  padding-left: 28px;
 }
 
 .stat-value {
   font-size: 26px;
   font-weight: 700;
-  line-height: 1.3;
-  margin-top: 2px;
+  line-height: 1.25;
+  margin-top: 8px;
 }
 
 .stat-note {
@@ -565,24 +544,18 @@ svg {
   color: var(--text-muted);
 }
 
-/* ألوان هادئة لمربع الأيقونة حسب معنى البطاقة */
+/* لون الأيقونة فقط يتغير حسب معنى البطاقة */
 .tone-green .stat-icon {
-  background: var(--primary-soft);
   color: var(--primary);
 }
 
-.tone-red .stat-icon {
-  background: var(--danger-soft);
+.tone-red .stat-icon,
+.tone-red .stat-value {
   color: var(--danger);
 }
 
 .tone-amber .stat-icon {
-  background: var(--warning-soft);
   color: var(--warning);
-}
-
-.tone-red .stat-value {
-  color: var(--danger);
 }
 
 /* ---------- شريط الأدوات (بحث وتصفية) ---------- */
@@ -725,44 +698,6 @@ input[type="radio"] {
 
 .actions .icon-btn {
   flex-shrink: 0;
-}
-
-/* الخلية الأولى في الجداول: أيقونة داخل مربع بجانب العنوان */
-.row-main {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.row-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: var(--primary-soft);
-  color: var(--primary);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.row-icon.green {
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-
-.row-icon.red {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
-.row-icon.amber {
-  background: var(--warning-soft);
-  color: var(--warning);
-}
-
-.row-icon.slate {
-  background: var(--slate-soft);
-  color: var(--slate);
 }
 
 .cell-sub {
@@ -1039,28 +974,19 @@ input[type="radio"] {
     font-size: 22px;
   }
 
-  /* بطاقات أصغر قليلاً على الجوال: الأيقونة فوق النص */
   .stat {
-    flex-direction: column;
-    gap: 10px;
     padding: 14px;
   }
 
   .stat-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
+    top: 13px;
+    left: 12px;
   }
 
   .panel-head {
     padding: 14px 16px;
   }
 
-  .panel-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 11px;
-  }
 
   .form-grid {
     grid-template-columns: 1fr;
@@ -1418,4 +1344,140 @@ input[type="radio"] {
   .account-btn {
     padding: 3px;
   }
+}
+
+/* أيقونة حالة البند في صفحة سياساتي */
+.item-mark {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--text-muted);
+}
+
+.item-mark.green {
+  color: var(--primary);
+}
+
+.item-mark.amber {
+  color: var(--warning);
+}
+
+/* ---------- القائمة المنسدلة الخاصة ---------- */
+.native-select {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pick {
+  position: relative;
+}
+
+.pick-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  text-align: right;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.pick-btn svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: transform 0.15s;
+}
+
+.pick.open .pick-btn svg {
+  transform: rotate(180deg);
+}
+
+.pick-btn:focus-visible,
+.pick.open .pick-btn {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.pick-btn.placeholder .pick-text {
+  color: var(--text-muted);
+}
+
+.pick-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* داخل مربعات النماذج يظهر الزر بلا إطار */
+.form-modal .field .pick-btn {
+  border: 0;
+  background: transparent;
+  padding: 2px 0 6px;
+  min-height: 30px;
+  font-size: 14.5px;
+}
+
+.toolbar .pick {
+  min-width: 160px;
+}
+
+/* القائمة نفسها */
+.pick-list {
+  position: fixed;
+  z-index: 100;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(30, 35, 32, 0.14);
+}
+
+.pick-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.pick-list li svg {
+  visibility: hidden;
+  color: var(--primary);
+}
+
+.pick-list li.chosen {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.pick-list li.chosen svg {
+  visibility: visible;
+}
+
+.pick-list li:hover,
+.pick-list li.active {
+  background: var(--surface-alt);
+}
+
+.pick-list li.empty-opt {
+  color: var(--text-muted);
 }

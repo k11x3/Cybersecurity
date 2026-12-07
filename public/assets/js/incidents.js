@@ -7,14 +7,6 @@ let incidents = [];
 let viewingId = null;
 let assigneesLoaded = false;
 
-// لون مربع الأيقونة لكل مستوى خطورة
-const SEVERITY_TONES = {
-  critical: 'red',
-  high: 'red',
-  medium: 'amber',
-  low: 'slate'
-};
-
 const incidentRows = document.getElementById('incidentRows');
 const searchInput = document.getElementById('searchInput');
 const severityFilter = document.getElementById('severityFilter');
@@ -65,18 +57,11 @@ function renderTable() {
 
   incidentRows.innerHTML = list.map((i) => {
     const critical = i.severity === 'critical' && i.status !== 'resolved';
-    // لون مربع الأيقونة حسب الخطورة (المحلولة تظهر بالأخضر)
-    let tone = SEVERITY_TONES[i.severity];
-    if (i.status === 'resolved') tone = 'green';
-    const iconName = i.status === 'resolved' ? 'check' : 'incident';
     return `<tr class="${critical ? 'row-critical' : ''}">
-        <td><div class="row-main">
-          <span class="row-icon ${tone}">${icon(iconName, 18)}</span>
-          <div>
-            <div class="cell-title">${escapeHtml(i.title)}</div>
-            <div class="cell-sub">رقم الحادثة #${i.id}</div>
-          </div>
-        </div></td>
+        <td>
+          <div class="cell-title">${escapeHtml(i.title)}</div>
+          <div class="cell-sub">رقم الحادثة #${i.id}</div>
+        </td>
         <td>${badge('severity', i.severity)}</td>
         <td>${badge('incident', i.status)}</td>
         <td>${escapeHtml(i.reporter_name || '—')}</td>

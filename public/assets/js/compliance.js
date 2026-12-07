@@ -42,13 +42,17 @@ function renderMine(list) {
 
   if (!list.length) {
     myList.innerHTML = '<p class="empty">لا توجد سياسات مسندة إليك حالياً</p>';
+    // المدير ومسؤول الأمن لا يحتاجان هذا القسم إذا كان فارغاً
+    if (hasPerm(currentUser, 'compliance.view')) {
+      document.getElementById('mySection').classList.add('hidden');
+    }
     return;
   }
 
   myList.innerHTML = list.map((r) => {
     const done = Boolean(r.acknowledged_at);
     const action = done
-      ? `<span class="ack-done">${icon('check', 16)} تم الإقرار في ${formatDate(r.acknowledged_at)}</span>`
+      ? `<span class="ack-done">${icon('tick', 16)} تم الإقرار في ${formatDate(r.acknowledged_at)}</span>`
       : `<button type="button" class="btn btn-primary btn-sm" data-ack="${r.id}">
            أقر بأنني قرأت السياسة</button>`;
     const note = r.notes && r.status === 'non_compliant'
@@ -56,7 +60,7 @@ function renderMine(list) {
 
     return `<div class="my-item${done ? '' : ' pending'}">
         <div class="my-item-head">
-          <span class="row-icon${done ? ' green' : ' amber'}">${icon(done ? 'check' : 'policy', 20)}</span>
+          <span class="item-mark${done ? ' green' : ' amber'}">${icon(done ? 'done' : 'hourglass', 22)}</span>
           <div>
             <h3>${escapeHtml(r.title)}</h3>
             <div class="my-item-meta">${escapeHtml(r.category)} · الإصدار v${r.version}
@@ -114,7 +118,6 @@ async function loadRecords() {
     records = data.records;
     fillPolicyFilter();
     renderStats();
-    renderPolicyBars();
     renderRecords();
   } catch (err) {
     toast(err.message, 'error');
@@ -149,46 +152,6 @@ function renderStats() {
   document.getElementById('sPercent').textContent = pct + '%';
   document.getElementById('sPercentNote').textContent =
     `${okCount} سجل ملتزم من أصل ${records.length}`;
-}
-
-// رسم شريط مقسم لكل سياسة
-function renderPolicyBars() {
-  const box = document.getElementById('policyBars');
-  const groups = {};
-  for (const r of records) {
-    if (!groups[r.policy_title]) {
-      groups[r.policy_title] = { compliant: 0, review: 0, non_compliant: 0 };
-    }
-    groups[r.policy_title][r.status]++;
-  }
-
-  const names = Object.keys(groups).sort();
-  if (!names.length) {
-    box.innerHTML = '<p class="empty">لا توجد سجلات امتثال</p>';
-    return;
-  }
-
-  const legend = `<div class="legend-row">
-      <span><i class="s-ok"></i>ملتزم</span>
-      <span><i class="s-review"></i>قيد المراجعة</span>
-      <span><i class="s-bad"></i>غير ملتزم</span>
-    </div>`;
-
-  box.innerHTML = legend + names.map((name) => {
-    const g = groups[name];
-    const total = g.compliant + g.review + g.non_compliant;
-    const w = (n) => (n / total) * 100;
-    return `<div class="policy-bar">
-        <div>${escapeHtml(name)}</div>
-        <div class="stack">
-          <span class="s-ok" style="width:${w(g.compliant)}%"></span>
-          <span class="s-review" style="width:${w(g.review)}%"></span>
-          <span class="s-bad" style="width:${w(g.non_compliant)}%"></span>
-        </div>
-        <div class="policy-bar-nums">${percent(g.compliant, total)}% ملتزم
-          (${g.compliant}/${total})</div>
-      </div>`;
-  }).join('');
 }
 
 // جدول السجلات بعد التصفية

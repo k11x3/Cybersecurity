@@ -81,13 +81,10 @@ function renderTable() {
       : '<span class="muted">غير مسندة</span>';
 
     return `<tr>
-        <td><div class="row-main">
-          <span class="row-icon">${icon('policy', 18)}</span>
-          <div>
-            <div class="cell-title">${escapeHtml(p.title)}</div>
-            <div class="cell-sub">${escapeHtml(p.category)}</div>
-          </div>
-        </div></td>
+        <td>
+          <div class="cell-title">${escapeHtml(p.title)}</div>
+          <div class="cell-sub">${escapeHtml(p.category)}</div>
+        </td>
         <td>${escapeHtml(p.department)}</td>
         <td>${badge('policy', p.status)}</td>
         <td>v${p.version}</td>
