@@ -12,7 +12,7 @@ import { COOKIE_NAME, userFromToken } from '../../lib/auth.js';
 import { ensureReady } from '../../lib/bootstrap.js';
 
 // المسارات التي لا تحتاج تسجيل دخول
-const PUBLIC_PATHS = ['/api/auth/login', '/api/setup'];
+const PUBLIC_PATHS = ['/api/auth/login', '/api/setup', '/api/auth/switch'];
 
 // المسارات المسموحة قبل تغيير كلمة المرور المؤقتة
 const FIRST_LOGIN_PATHS = [

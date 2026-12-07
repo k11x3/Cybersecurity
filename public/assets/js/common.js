@@ -78,15 +78,6 @@ const NAV_ITEMS = [
     label: 'سجل النشاطات', icon: 'audit', perm: ['audit.view'] }
 ];
 
-// أيقونة حساب المستخدم في نهاية الشريط
-const ACCOUNT_ITEM = {
-  page: 'password',
-  href: 'change-password.html',
-  short: 'حسابي',
-  label: 'تغيير كلمة المرور',
-  icon: 'key'
-};
-
 // ---------- النصوص العربية للحالات والقيم ----------
 const LABELS = {
   role: {
@@ -264,7 +255,7 @@ async function initPage() {
   }
 
   renderDock(user, me.pending_ack, page);
-  renderTopbar(user, me.pending_ack);
+  renderTopbar(user, me);
 
   // منع الوصول للصفحة عند عدم امتلاك الصلاحية
   if (!hasAny(user, needed)) {
@@ -294,8 +285,7 @@ function renderDock(user, pending, page) {
     })
     .join('');
 
-  dock.innerHTML = links + '<span class="dock-sep"></span>' +
-    dockLink(ACCOUNT_ITEM, page, 0);
+  dock.innerHTML = links;
 }
 
 // زر واحد داخل شريط التنقل
@@ -309,43 +299,145 @@ function dockLink(item, page, count) {
     </a>`;
 }
 
-// بناء معلومات المستخدم في الشريط العلوي
-function renderTopbar(user, pending) {
+// بناء الشريط العلوي: الإشعارات يميناً والحساب يساراً
+function renderTopbar(user, me) {
+  const pending = me.pending_ack;
+
+  // جرس الإشعارات
+  const bellBox = document.getElementById('topbarBell');
+  if (bellBox) {
+    const dot = pending ? `<span class="bell-dot">${pending}</span>` : '';
+    const title = pending
+      ? `لديك ${pending} سياسة بانتظار الإقرار`
+      : 'لا توجد إشعارات جديدة';
+    bellBox.innerHTML = `<a class="bell" href="compliance.html" title="${title}"
+        aria-label="${title}">${icon('bell')}${dot}</a>`;
+  }
+
   const box = document.getElementById('topbarUser');
   if (!box) return;
 
-  const initial = user.full_name.trim().charAt(0);
-  const dot = pending ? `<span class="bell-dot">${pending}</span>` : '';
-  const bellTitle = pending
-    ? `لديك ${pending} سياسة بانتظار الإقرار`
-    : 'لا توجد إشعارات جديدة';
+  const initial = escapeHtml(user.full_name.trim().charAt(0));
+  const switchItem = me.can_switch
+    ? `<button type="button" class="menu-item" id="menuSwitch">
+         ${icon('users', 18)}<span>التبديل إلى حساب آخر</span></button>`
+    : '';
+  const backItem = me.switched_from
+    ? `<button type="button" class="menu-item" id="menuBack">
+         ${icon('shield', 18)}<span>الرجوع إلى حساب المدير</span></button>`
+    : '';
 
   box.innerHTML = `
-    <a class="bell" href="compliance.html" title="${bellTitle}">
-      ${icon('bell')}${dot}
-    </a>
-    <div class="user-chip">
-      <span class="avatar">${escapeHtml(initial)}</span>
-      <div>
-        <strong>${escapeHtml(user.full_name)}</strong>
-        <span>${LABELS.role[user.role]} · ${escapeHtml(user.department)}</span>
+    ${me.switched_from ? `<span class="switch-tag">أنت داخل بحساب موظف</span>` : ''}
+    <div class="account">
+      <button type="button" class="account-btn" id="accountBtn"
+              aria-haspopup="true" aria-expanded="false">
+        <span class="avatar">${initial}</span>
+        <span class="account-text">
+          <strong>${escapeHtml(user.full_name)}</strong>
+          <span>${LABELS.role[user.role]}</span>
+        </span>
+      </button>
+      <div class="account-menu hidden" id="accountMenu">
+        <div class="menu-head">
+          <strong>${escapeHtml(user.full_name)}</strong>
+          <span>${escapeHtml(user.job_title || LABELS.role[user.role])} · ${escapeHtml(user.department)}</span>
+        </div>
+        ${backItem}
+        ${switchItem}
+        <button type="button" class="menu-item danger" id="menuLogout">
+          ${icon('logout', 18)}<span>تسجيل الخروج</span></button>
       </div>
-    </div>
-    <div class="profile-links">
-      <a class="btn btn-ghost btn-sm" href="change-password.html"
-         title="تغيير كلمة المرور">${icon('key', 18)}<span>كلمة المرور</span></a>
-      <button class="btn btn-ghost btn-sm" type="button" id="topLogout"
-         title="تسجيل الخروج">${icon('logout', 18)}<span>خروج</span></button>
     </div>`;
 
-  document.getElementById('topLogout').addEventListener('click', logout);
+  const btn = document.getElementById('accountBtn');
+  const menu = document.getElementById('accountMenu');
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = menu.classList.toggle('hidden') === false;
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (e) => {
+    if (!menu.contains(e.target)) {
+      menu.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+  });
 
-  // شعار النظام يعيد المستخدم لصفحته الرئيسية
-  const brand = document.getElementById('brandLink');
-  if (brand) {
-    brand.href = homePage(user);
-    brand.innerHTML = `<span class="brand-mark">${icon('shield', 20)}</span>` +
-      '<span class="brand-name">حصين</span>';
+  document.getElementById('menuLogout').addEventListener('click', logout);
+  if (me.can_switch) {
+    document.getElementById('menuSwitch').addEventListener('click', openSwitcher);
+  }
+  if (me.switched_from) {
+    document.getElementById('menuBack').addEventListener('click', switchBack);
+  }
+}
+
+// ---------- التبديل السريع بين الحسابات (للمدير) ----------
+async function openSwitcher() {
+  document.getElementById('accountMenu').classList.add('hidden');
+
+  let dialog = document.getElementById('switchModal');
+  if (!dialog) {
+    dialog = document.createElement('dialog');
+    dialog.className = 'modal form-modal';
+    dialog.id = 'switchModal';
+    dialog.innerHTML = `
+      <div class="modal-head">
+        <h3>التبديل إلى حساب</h3>
+        <button type="button" class="icon-btn" data-close aria-label="إغلاق">${icon('close')}</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="switchSearch">بحث</label>
+          <input type="text" id="switchSearch" placeholder="اكتب اسم الموظف">
+        </div>
+        <ul class="switch-list" id="switchList"><li class="empty">جارٍ التحميل...</li></ul>
+      </div>`;
+    document.body.appendChild(dialog);
+    dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+  }
+  dialog.showModal();
+
+  try {
+    const data = await api('/api/auth/switch');
+    const list = document.getElementById('switchList');
+    const draw = (q) => {
+      const rows = data.users.filter((u) => !q || u.full_name.includes(q) || u.username.includes(q));
+      list.innerHTML = rows.map((u) => `<li>
+          <button type="button" data-id="${u.id}">
+            <span class="avatar">${escapeHtml(u.full_name.charAt(0))}</span>
+            <span class="switch-text"><strong>${escapeHtml(u.full_name)}</strong>
+              <span>${LABELS.role[u.role]} · ${escapeHtml(u.department)}</span></span>
+          </button></li>`).join('') || '<li class="empty">لا توجد نتائج</li>';
+    };
+    draw('');
+    document.getElementById('switchSearch').oninput = (e) => draw(e.target.value.trim());
+    list.onclick = (e) => {
+      const b = e.target.closest('button[data-id]');
+      if (b) switchTo(Number(b.dataset.id));
+    };
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+async function switchTo(id) {
+  try {
+    await api('/api/auth/switch', { method: 'POST', body: { user_id: id } });
+    const me = await api('/api/auth/me');
+    window.location.href = homePage(me.user);
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+async function switchBack() {
+  try {
+    await api('/api/auth/switch?back=1', { method: 'POST', body: {} });
+    window.location.href = 'dashboard.html';
+  } catch (err) {
+    toast(err.message, 'error');
   }
 }
 

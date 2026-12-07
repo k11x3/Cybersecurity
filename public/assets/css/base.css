@@ -1150,3 +1150,272 @@ input[type="radio"] {
     break-inside: avoid;
   }
 }
+
+/* =====================================================
+   نوافذ الإضافة: حقول مرتبة واحداً تحت الآخر
+   كل حقل داخل مربع، والعنوان الصغير داخل المربع نفسه
+   ===================================================== */
+.modal.form-modal {
+  width: min(500px, calc(100vw - 24px));
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.form-modal .modal-head {
+  border-bottom: 0;
+  padding: 20px 22px 4px;
+}
+
+.form-modal .modal-head h3 {
+  font-size: 18px;
+}
+
+.form-modal .modal-body {
+  padding: 12px 22px 6px;
+  max-height: calc(100vh - 230px);
+}
+
+/* حقل واحد في كل سطر */
+.form-modal .form-grid {
+  grid-template-columns: 1fr;
+}
+
+/* المربع الذي يحتوي الحقل */
+.form-modal .field:has(> input, > select, > textarea) {
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: #fbfbf9;
+  padding: 8px 12px 4px;
+  margin-bottom: 12px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.form-modal .field:has(> input, > select, > textarea):focus-within {
+  border-color: var(--primary);
+  background: #ffffff;
+}
+
+.form-modal .field:has(> input, > select, > textarea) > label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.form-modal .field > input,
+.form-modal .field > select,
+.form-modal .field > textarea {
+  border: 0;
+  background: transparent;
+  padding: 2px 0 6px;
+  min-height: 30px;
+  border-radius: 0;
+  font-size: 14.5px;
+  box-shadow: none;
+}
+
+.form-modal .field > textarea {
+  min-height: 90px;
+}
+
+.form-modal .field > input:disabled {
+  color: var(--text-muted);
+}
+
+/* سهم القوائم المنسدلة */
+.form-modal .field > select {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  padding-left: 22px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23646b66' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 2px center;
+}
+
+.form-modal .field .hint {
+  margin: 0 0 4px;
+}
+
+/* زر الحفظ بعرض كامل في الأسفل */
+.form-modal .modal-foot {
+  flex-direction: column;
+  gap: 6px;
+  border-top: 0;
+  background: transparent;
+  padding: 10px 22px 20px;
+}
+
+.btn-wide {
+  width: 100%;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.form-modal .modal-foot .btn-ghost {
+  width: 100%;
+}
+
+/* ---------- قائمة الحساب في الشريط العلوي ---------- */
+.account {
+  position: relative;
+}
+
+.account-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 4px 4px 4px 14px;
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.account-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.account-btn .avatar {
+  width: 34px;
+  height: 34px;
+}
+
+.account-text {
+  text-align: right;
+  line-height: 1.3;
+}
+
+.account-text strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.account-text span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.account-menu {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  width: 250px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(30, 35, 32, 0.12);
+  padding: 6px;
+  z-index: 50;
+}
+
+.menu-head {
+  padding: 10px 10px 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+
+.menu-head strong {
+  display: block;
+  font-size: 14px;
+}
+
+.menu-head span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--text);
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: right;
+}
+
+.menu-item:hover {
+  background: var(--surface-alt);
+}
+
+.menu-item.danger {
+  color: var(--danger);
+}
+
+/* تنبيه صغير عند الدخول بحساب موظف */
+.switch-tag {
+  font-size: 12px;
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+/* قائمة الحسابات في نافذة التبديل */
+.switch-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.switch-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: right;
+  padding: 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.switch-list button:hover {
+  background: var(--surface-alt);
+}
+
+.switch-list .avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.switch-text strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.switch-text span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.switch-list .empty {
+  padding: 14px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+@media (max-width: 600px) {
+  .account-text,
+  .switch-tag {
+    display: none;
+  }
+
+  .account-btn {
+    padding: 3px;
+  }
+}

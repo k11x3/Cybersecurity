@@ -3,10 +3,10 @@
 // GET /api/auth/me
 // =====================================================
 
-import { json } from '../../../lib/http.js';
-import { PERMISSIONS } from '../../../lib/auth.js';
+import { json, getCookie } from '../../../lib/http.js';
+import { PERMISSIONS, realAdmin } from '../../../lib/auth.js';
 
-export async function onRequestGet({ env, data }) {
+export async function onRequestGet({ request, env, data }) {
   const user = data.user;
 
   // عدد السياسات التي تنتظر إقرار المستخدم (للإشعارات)
@@ -23,7 +23,13 @@ export async function onRequestGet({ env, data }) {
   // مدير النظام يملك جميع الصلاحيات
   const permissions = user.role === 'admin' ? PERMISSIONS : user.permissions;
 
+  // هل المدير داخل حالياً بحساب موظف آخر؟
+  const admin = await realAdmin(env.DB, request, getCookie);
+  const isAdmin = user.role === 'admin' || Boolean(admin);
+
   return json({
+    can_switch: isAdmin,
+    switched_from: admin && admin.id !== user.id ? admin.full_name : null,
     user: {
       id: user.id,
       full_name: user.full_name,

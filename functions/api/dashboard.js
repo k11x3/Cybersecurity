@@ -58,6 +58,7 @@ export async function onRequestGet({ env, data }) {
       // آخر النشاطات
       db.prepare(
         `SELECT user_name, action, details, created_at FROM audit_log
+         WHERE action NOT IN ('تسجيل الدخول', 'تسجيل الخروج', 'التبديل إلى حساب')
          ORDER BY created_at DESC, id DESC LIMIT 8`
       ),
 

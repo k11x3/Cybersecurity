@@ -15,8 +15,8 @@
   <div class="app-main">
     <!-- الشريط العلوي -->
     <header class="topbar">
-      <!-- شعار النظام -->
-      <a class="brand-mini" id="brandLink" href="dashboard.html" aria-label="الصفحة الرئيسية"></a>
+      <!-- الإشعارات -->
+      <div class="topbar-bell" id="topbarBell"></div>
       <div class="topbar-title">
         <h1>الحوادث الأمنية</h1>
         <p>الإبلاغ عن الحوادث ومتابعة التحقيق فيها حتى الحل</p>
@@ -104,7 +104,7 @@
   </div>
 
   <!-- نافذة الإبلاغ عن حادثة -->
-  <dialog class="modal" id="reportModal">
+  <dialog class="modal form-modal" id="reportModal">
     <form id="reportForm" novalidate>
       <div class="modal-head">
         <h3>الإبلاغ عن حادثة أمنية</h3>
@@ -129,8 +129,8 @@
         </div>
       </div>
       <div class="modal-foot">
-        <button type="submit" class="btn btn-primary" id="reportSave">إرسال البلاغ</button>
-        <button type="button" class="btn btn-secondary" data-close>إلغاء</button>
+        <button type="submit" class="btn btn-primary btn-wide" id="reportSave">إرسال البلاغ</button>
+        <button type="button" class="btn btn-ghost" data-close>إلغاء</button>
       </div>
     </form>
   </dialog>

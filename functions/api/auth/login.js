@@ -3,9 +3,14 @@
 // POST /api/auth/login
 // =====================================================
 
-import { json, fail, readBody } from '../../../lib/http.js';
+import { fail, readBody } from '../../../lib/http.js';
 import { verifyPassword } from '../../../lib/crypto.js';
-import { createSession, sessionCookie } from '../../../lib/auth.js';
+import {
+  createSession,
+  sessionCookie,
+  clearAdminCookie,
+  jsonWithCookies
+} from '../../../lib/auth.js';
 import { logAction } from '../../../lib/audit.js';
 
 // عدد المحاولات الفاشلة قبل القفل المؤقت
@@ -89,12 +94,9 @@ export async function onRequestPost({ request, env }) {
   const token = await createSession(db, user.id);
   await logAction(db, user, 'تسجيل الدخول', '', request);
 
-  return json(
-    {
-      ok: true,
-      must_change_password: user.must_change_password === 1
-    },
-    200,
-    { 'Set-Cookie': sessionCookie(token) }
+  // أي دخول جديد يلغي حالة التبديل السابقة
+  return jsonWithCookies(
+    { ok: true, must_change_password: user.must_change_password === 1 },
+    [sessionCookie(token), clearAdminCookie()]
   );
 }

@@ -160,6 +160,7 @@ function openAdd() {
   editingUser = null;
   userForm.reset();
   document.getElementById('userModalTitle').textContent = 'إضافة موظف جديد';
+  document.getElementById('userSave').textContent = 'إضافة الموظف';
   document.getElementById('uUsername').disabled = false;
   roleSelect.value = 'employee';
   roleSelect.disabled = currentUser.role !== 'admin';
@@ -173,6 +174,7 @@ function openEdit(id) {
   if (!editingUser) return;
   userForm.reset();
   document.getElementById('userModalTitle').textContent = 'تعديل بيانات الموظف';
+  document.getElementById('userSave').textContent = 'حفظ التعديلات';
   document.getElementById('uName').value = editingUser.full_name;
   document.getElementById('uUsername').value = editingUser.username;
   document.getElementById('uUsername').disabled = true;

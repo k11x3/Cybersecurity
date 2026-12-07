@@ -129,6 +129,9 @@ function openAdd() {
   document.getElementById('policyModalTitle').textContent = 'إضافة سياسة جديدة';
   document.getElementById('noteField').classList.add('hidden');
   document.getElementById('pStatus').value = 'draft';
+  // تاريخ اليوم افتراضياً
+  document.getElementById('pReview').value = todayIso();
+  document.getElementById('policySave').textContent = 'حفظ السياسة';
   openModal('policyModal');
 }
 
@@ -138,6 +141,7 @@ function openEdit(id) {
   editingId = id;
   policyForm.reset();
   document.getElementById('policyModalTitle').textContent = 'تعديل السياسة';
+  document.getElementById('policySave').textContent = 'حفظ التعديلات';
   document.getElementById('noteField').classList.remove('hidden');
   document.getElementById('pTitle').value = p.title;
   document.getElementById('pCategory').value = p.category;

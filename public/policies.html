@@ -15,8 +15,8 @@
   <div class="app-main">
     <!-- الشريط العلوي -->
     <header class="topbar">
-      <!-- شعار النظام -->
-      <a class="brand-mini" id="brandLink" href="dashboard.html" aria-label="الصفحة الرئيسية"></a>
+      <!-- الإشعارات -->
+      <div class="topbar-bell" id="topbarBell"></div>
       <div class="topbar-title">
         <h1>السياسات الأمنية</h1>
         <p>إنشاء السياسات ومراجعتها وإسنادها للموظفين والأقسام</p>
@@ -87,7 +87,7 @@
   </div>
 
   <!-- نافذة إضافة / تعديل سياسة -->
-  <dialog class="modal wide" id="policyModal">
+  <dialog class="modal form-modal" id="policyModal">
     <form id="policyForm" novalidate>
       <div class="modal-head">
         <h3 id="policyModalTitle">إضافة سياسة جديدة</h3>
@@ -130,8 +130,8 @@
         </div>
       </div>
       <div class="modal-foot">
-        <button type="submit" class="btn btn-primary" id="policySave">حفظ</button>
-        <button type="button" class="btn btn-secondary" data-close>إلغاء</button>
+        <button type="submit" class="btn btn-primary btn-wide" id="policySave">حفظ السياسة</button>
+        <button type="button" class="btn btn-ghost" data-close>إلغاء</button>
       </div>
     </form>
   </dialog>
@@ -154,7 +154,7 @@
   </dialog>
 
   <!-- نافذة إسناد السياسة -->
-  <dialog class="modal" id="assignModal">
+  <dialog class="modal form-modal" id="assignModal">
     <form id="assignForm" novalidate>
       <div class="modal-head">
         <h3>إسناد السياسة</h3>
@@ -187,8 +187,8 @@
         </div>
       </div>
       <div class="modal-foot">
-        <button type="submit" class="btn btn-primary" id="assignSave">إسناد</button>
-        <button type="button" class="btn btn-secondary" data-close>إلغاء</button>
+        <button type="submit" class="btn btn-primary btn-wide" id="assignSave">إسناد السياسة</button>
+        <button type="button" class="btn btn-ghost" data-close>إلغاء</button>
       </div>
     </form>
   </dialog>
