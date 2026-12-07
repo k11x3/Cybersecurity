@@ -96,7 +96,7 @@ export async function onRequestPost({ request, env }) {
 
   // أي دخول جديد يلغي حالة التبديل السابقة
   return jsonWithCookies(
-    { ok: true, must_change_password: user.must_change_password === 1 },
+    { ok: true },
     [sessionCookie(token), clearAdminCookie()]
   );
 }

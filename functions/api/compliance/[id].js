@@ -1,6 +1,7 @@
 // =====================================================
 // تحديث سجل امتثال
 // PUT /api/compliance/:id   تغيير الحالة والملاحظات (compliance.update)
+//                           أو decision: approve | reject لمراجعة تنفيذ الموظف
 // =====================================================
 
 import { json, fail, readBody, toId } from '../../../lib/http.js';
@@ -25,7 +26,7 @@ export async function onRequestPut({ request, params, env, data }) {
   const id = toId(params.id);
   const record = id && await db
     .prepare(
-      `SELECT c.id, p.title, u.full_name
+      `SELECT c.id, c.implemented_at, c.status, p.title, u.full_name
        FROM compliance_records c
        JOIN policies p ON p.id = c.policy_id
        JOIN users u ON u.id = c.user_id
@@ -37,6 +38,32 @@ export async function onRequestPut({ request, params, env, data }) {
 
   const body = await readBody(request);
   if (!body) return fail('بيانات الطلب غير صالحة');
+
+  // مراجعة تنفيذ الموظف: الموافقة تجعله ملتزماً، والرفض يعيده للتنفيذ
+  if (body.decision === 'approve' || body.decision === 'reject') {
+    if (!record.implemented_at) return fail('الموظف لم يُنفذ السياسة بعد');
+    const approve = body.decision === 'approve';
+    const reason = String(body.notes || '').trim().slice(0, 500);
+    if (!approve && !reason) return fail('اكتب سبب الرفض ليعرفه الموظف');
+    await db.batch([
+      db.prepare(
+        `UPDATE compliance_records
+         SET status = ?, notes = ?, implemented_at = ?,
+             reviewed_by = ?, reviewed_at = datetime('now')
+         WHERE id = ?`
+      ).bind(
+        approve ? 'compliant' : 'non_compliant',
+        approve ? '' : reason,
+        approve ? record.implemented_at : null,
+        user.id, record.id
+      ),
+      auditStatement(
+        db, user, approve ? 'الموافقة على تنفيذ سياسة' : 'رفض تنفيذ سياسة',
+        `${record.full_name} - ${record.title}`, request
+      )
+    ]);
+    return json({ ok: true });
+  }
 
   const status = oneOf(body.status, COMPLIANCE_STATUSES);
   if (!status) return fail('حالة الامتثال غير صالحة');

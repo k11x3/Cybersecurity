@@ -51,7 +51,7 @@ loginForm.addEventListener('submit', async (e) => {
 
   setBusy(loginBtn, true, 'جارٍ التحقق...');
   try {
-    const result = await api('/api/auth/login', {
+    await api('/api/auth/login', {
       method: 'POST',
       body: {
         username: usernameInput.value.trim(),
@@ -60,10 +60,6 @@ loginForm.addEventListener('submit', async (e) => {
       noRedirect: true
     });
 
-    if (result.must_change_password) {
-      window.location.href = 'change-password.html';
-      return;
-    }
     await goHome();
   } catch (err) {
     loginError.textContent = err.message;
@@ -85,11 +81,7 @@ async function goHome() {
 async function checkState() {
   try {
     const me = await api('/api/auth/me', { noRedirect: true });
-    if (me.user.must_change_password) {
-      window.location.href = 'change-password.html';
-    } else {
-      window.location.href = homePage(me.user);
-    }
+    window.location.href = homePage(me.user);
     return;
   } catch (e) {
     // غير مسجل: نبقى في صفحة الدخول

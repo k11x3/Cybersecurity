@@ -9,13 +9,14 @@ import { PERMISSIONS, realAdmin } from '../../../lib/auth.js';
 export async function onRequestGet({ request, env, data }) {
   const user = data.user;
 
-  // عدد السياسات التي تنتظر إقرار المستخدم (للإشعارات)
+  // عدد السياسات التي تنتظر من المستخدم إقراراً أو تنفيذاً (للإشعارات)
   const row = await env.DB
     .prepare(
       `SELECT COUNT(*) AS total FROM compliance_records c
        JOIN policies p ON p.id = c.policy_id
-       WHERE c.user_id = ? AND c.acknowledged_at IS NULL
-         AND p.status <> 'archived'`
+       WHERE c.user_id = ? AND p.status <> 'archived'
+         AND c.status <> 'compliant'
+         AND (c.acknowledged_at IS NULL OR c.implemented_at IS NULL)`
     )
     .bind(user.id)
     .first();
@@ -38,7 +39,6 @@ export async function onRequestGet({ request, env, data }) {
       role: user.role,
       department: user.department,
       job_title: user.job_title,
-      must_change_password: user.must_change_password === 1,
       permissions
     },
     pending_ack: row.total

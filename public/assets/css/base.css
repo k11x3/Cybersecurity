@@ -98,39 +98,6 @@ svg {
   flex: 1;
 }
 
-.no-dock .page-content {
-  padding-bottom: 40px;
-}
-
-/* ---------- شعار النظام في الشريط العلوي ---------- */
-.brand-mini {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-left: 16px;
-  border-left: 1px solid var(--border);
-  color: var(--text);
-}
-
-.brand-mini:hover {
-  text-decoration: none;
-}
-
-.brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--primary);
-  color: #ffffff;
-  display: grid;
-  place-items: center;
-}
-
-.brand-name {
-  font-size: 17px;
-  font-weight: 700;
-}
-
 /* ---------- شريط التنقل العائم (الجزيرة) ---------- */
 .dock {
   position: fixed;
@@ -352,13 +319,6 @@ svg {
   display: block;
   font-size: 12px;
   color: var(--text-muted);
-}
-
-.profile-links {
-  display: flex;
-  gap: 6px;
-  border-right: 1px solid var(--border);
-  padding-right: 14px;
 }
 
 /* ---------- الأزرار ---------- */
@@ -935,9 +895,6 @@ input[type="radio"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .profile-links .btn span {
-    display: none;
-  }
 }
 
 /* ---------- الأجهزة اللوحية والجوال ---------- */
@@ -951,13 +908,7 @@ input[type="radio"] {
     padding: 18px 16px 120px;
   }
 
-  .brand-name {
-    display: none;
-  }
 
-  .brand-mini {
-    padding-left: 10px;
-  }
 
   .user-chip div {
     display: none;
@@ -1000,9 +951,6 @@ input[type="radio"] {
     font-size: 16px;
   }
 
-  .profile-links {
-    padding-right: 8px;
-  }
 
   .detail-list {
     grid-template-columns: 1fr;

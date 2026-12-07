@@ -86,8 +86,12 @@ function renderTable() {
     if (editable) {
       actions += `<button class="icon-btn" data-edit="${u.id}" title="تعديل">${icon('edit', 16)}</button>`;
       if (!isSelf) {
-        actions += `<button class="icon-btn" data-reset="${u.id}" title="إعادة تعيين كلمة المرور">${icon('reset', 16)}</button>`;
+        actions += `<button class="icon-btn" data-reset="${u.id}" title="تغيير كلمة المرور">${icon('lock', 16)}</button>`;
         actions += `<button class="icon-btn danger" data-toggle="${u.id}" title="${u.is_active ? 'تعطيل الحساب' : 'تفعيل الحساب'}">${icon('power', 16)}</button>`;
+        // الحذف لمدير النظام فقط
+        if (currentUser.role === 'admin') {
+          actions += `<button class="icon-btn danger" data-delete="${u.id}" title="حذف الموظف">${icon('trash', 16)}</button>`;
+        }
       }
     }
 
@@ -118,6 +122,7 @@ userRows.addEventListener('click', (e) => {
   if (btn.dataset.edit) openEdit(Number(btn.dataset.edit));
   if (btn.dataset.reset) resetPassword(Number(btn.dataset.reset));
   if (btn.dataset.toggle) toggleActive(Number(btn.dataset.toggle));
+  if (btn.dataset.delete) deleteUser(Number(btn.dataset.delete));
   if (btn.dataset.activity) openActivity(Number(btn.dataset.activity));
 });
 
@@ -162,6 +167,7 @@ function openAdd() {
   document.getElementById('userModalTitle').textContent = 'إضافة موظف جديد';
   document.getElementById('userSave').textContent = 'إضافة الموظف';
   document.getElementById('uUsername').disabled = false;
+  document.getElementById('passField').classList.remove('hidden');
   roleSelect.value = 'employee';
   roleSelect.disabled = currentUser.role !== 'admin';
   setPermissions(['policies.view', 'incidents.create']);
@@ -178,6 +184,7 @@ function openEdit(id) {
   document.getElementById('uName').value = editingUser.full_name;
   document.getElementById('uUsername').value = editingUser.username;
   document.getElementById('uUsername').disabled = true;
+  document.getElementById('passField').classList.add('hidden');
   document.getElementById('uEmail').value = editingUser.email;
   document.getElementById('uJob').value = editingUser.job_title || '';
   document.getElementById('uDept').value = editingUser.department;
@@ -206,6 +213,13 @@ function readUserForm() {
   }
   if (!data.department) return { error: 'يرجى اختيار القسم' };
 
+  // كلمة المرور مطلوبة عند إضافة موظف جديد فقط
+  if (!editingUser) {
+    data.password = document.getElementById('uPass').value;
+    const problem = passwordProblem(data.password);
+    if (problem) return { error: problem };
+  }
+
   // الدور والصلاحيات يرسلها مدير النظام فقط
   const isSelf = editingUser && editingUser.id === currentUser.id;
   if (currentUser.role === 'admin' && !isSelf) {
@@ -232,8 +246,7 @@ userForm.addEventListener('submit', async (e) => {
     } else {
       const res = await api('/api/users', { method: 'POST', body: data });
       closeModal('userModal');
-      showPassword(res.username, res.temp_password);
-      toast('تم إنشاء حساب الموظف');
+      toast(`تم إنشاء حساب ${res.username}`);
     }
     loadUsers();
   } catch (err) {
@@ -243,36 +256,58 @@ userForm.addEventListener('submit', async (e) => {
   }
 });
 
-// ---------- كلمة المرور المؤقتة ----------
-function showPassword(username, password) {
-  document.getElementById('passUser').textContent = username;
-  document.getElementById('passValue').textContent = password;
+// ---------- كلمة المرور يحددها المدير ----------
+function passwordProblem(value) {
+  if (value.length < 8) return 'كلمة المرور يجب ألا تقل عن 8 أحرف';
+  if (!/[A-Za-z]/.test(value) || !/[0-9]/.test(value)) {
+    return 'كلمة المرور يجب أن تحتوي على أحرف وأرقام';
+  }
+  return null;
+}
+
+const passForm = document.getElementById('passForm');
+let passUserId = null;
+
+function resetPassword(id) {
+  const u = users.find((item) => item.id === id);
+  passUserId = id;
+  passForm.reset();
+  passForm.querySelector('.form-error').classList.add('hidden');
+  document.getElementById('passTitle').textContent = `كلمة مرور جديدة لـ ${u.full_name}`;
   openModal('passModal');
 }
 
-document.getElementById('copyPass').addEventListener('click', async () => {
-  const user = document.getElementById('passUser').textContent;
-  const pass = document.getElementById('passValue').textContent;
+passForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const password = document.getElementById('newPass').value;
+  const problem = passwordProblem(password);
+  if (problem) return showFormError(passForm, problem);
+
+  const btn = document.getElementById('passSave');
+  setBusy(btn, true);
   try {
-    await navigator.clipboard.writeText(`اسم المستخدم: ${user}\nكلمة المرور: ${pass}`);
-    toast('تم النسخ');
-  } catch (e) {
-    toast('تعذر النسخ، انسخ البيانات يدوياً', 'error');
+    await api(`/api/users/${passUserId}`, { method: 'POST', body: { password } });
+    closeModal('passModal');
+    toast('تم حفظ كلمة المرور الجديدة');
+  } catch (err) {
+    showFormError(passForm, err.message);
+  } finally {
+    setBusy(btn, false);
   }
 });
 
-// إعادة تعيين كلمة المرور
-async function resetPassword(id) {
+// حذف موظف نهائياً
+async function deleteUser(id) {
   const u = users.find((item) => item.id === id);
   const ok = await confirmDialog(
-    `سيتم إنشاء كلمة مرور مؤقتة جديدة لـ «${u.full_name}» وإنهاء جميع جلساته الحالية. هل تريد المتابعة؟`,
-    'إعادة التعيين'
+    `سيتم حذف حساب «${u.full_name}» نهائياً مع سجلات امتثاله. لا يمكن التراجع عن ذلك.`,
+    'حذف'
   );
   if (!ok) return;
   try {
-    const res = await api(`/api/users/${id}`, { method: 'POST', body: {} });
-    showPassword(res.username, res.temp_password);
-    toast('تمت إعادة تعيين كلمة المرور');
+    await api(`/api/users/${id}`, { method: 'DELETE' });
+    toast('تم حذف الموظف');
+    loadUsers();
   } catch (err) {
     toast(err.message, 'error');
   }

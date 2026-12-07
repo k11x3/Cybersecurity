@@ -95,7 +95,7 @@
                   <th>الموظف</th>
                   <th>السياسة</th>
                   <th>الحالة</th>
-                  <th>الإقرار</th>
+                  <th>المرحلة</th>
                   <th>آخر مراجعة</th>
                   <th>ملاحظات</th>
                   <th>الإجراءات</th>
@@ -110,7 +110,7 @@
   </div>
 
   <!-- نافذة تحديث حالة الامتثال -->
-  <dialog class="modal" id="updateModal">
+  <dialog class="modal form-modal" id="updateModal">
     <form id="updateForm" novalidate>
       <div class="modal-head">
         <h3>تحديث حالة الامتثال</h3>
@@ -135,11 +135,35 @@
         </div>
       </div>
       <div class="modal-foot">
-        <button type="submit" class="btn btn-primary" id="updateSave">حفظ التحديث</button>
-        <button type="button" class="btn btn-secondary" data-close>إلغاء</button>
+        <button type="submit" class="btn btn-primary btn-wide" id="updateSave">حفظ التحديث</button>
+        <button type="button" class="btn btn-ghost" data-close>إلغاء</button>
       </div>
     </form>
   </dialog>
+  <!-- نافذة رفض تنفيذ الموظف -->
+  <dialog class="modal form-modal" id="rejectModal">
+    <form id="rejectForm" novalidate>
+      <div class="modal-head">
+        <h3>رفض التنفيذ</h3>
+        <button type="button" class="icon-btn" data-close data-icon="close"
+                aria-label="إغلاق"></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-error hidden"></div>
+        <p class="muted reject-who" id="rejectWho"></p>
+        <div class="field">
+          <label for="rejectNotes">سبب الرفض</label>
+          <textarea id="rejectNotes" rows="3" maxlength="500"
+                    placeholder="مثال: المصادقة الثنائية غير مفعلة على البريد بعد"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="submit" class="btn btn-primary btn-wide" id="rejectSave">رفض وإعادته للموظف</button>
+        <button type="button" class="btn btn-ghost" data-close>إلغاء</button>
+      </div>
+    </form>
+  </dialog>
+
 
   <script src="assets/js/common.js"></script>
   <script src="assets/js/compliance.js"></script>

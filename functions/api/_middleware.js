@@ -3,7 +3,6 @@
 // - حماية من الطلبات القادمة من مواقع أخرى
 // - التحقق من الجلسة وتحميل المستخدم الحالي
 // - تهيئة قاعدة البيانات تلقائياً عند أول تشغيل
-// - إلزام تغيير كلمة المرور المؤقتة قبل أي عملية
 // =====================================================
 
 import { fail } from '../../lib/http.js';
@@ -13,13 +12,6 @@ import { ensureReady } from '../../lib/bootstrap.js';
 
 // المسارات التي لا تحتاج تسجيل دخول
 const PUBLIC_PATHS = ['/api/auth/login', '/api/setup', '/api/auth/switch'];
-
-// المسارات المسموحة قبل تغيير كلمة المرور المؤقتة
-const FIRST_LOGIN_PATHS = [
-  '/api/auth/me',
-  '/api/auth/logout',
-  '/api/auth/change-password'
-];
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -52,11 +44,6 @@ export async function onRequest(context) {
     const user = await userFromToken(env.DB, token);
     if (!user) {
       return fail('انتهت الجلسة، يرجى تسجيل الدخول مجدداً', 401);
-    }
-
-    // إلزام المستخدم بتغيير كلمة المرور المؤقتة
-    if (user.must_change_password && !FIRST_LOGIN_PATHS.includes(path)) {
-      return fail('يجب تغيير كلمة المرور المؤقتة أولاً', 403);
     }
 
     context.data.user = user;

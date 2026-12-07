@@ -2,11 +2,12 @@
 // موظف محدد
 // GET  /api/users/:id   تفاصيل الموظف ونشاطه (employees.view)
 // PUT  /api/users/:id   تعديل البيانات أو الحالة أو الصلاحيات
-// POST /api/users/:id   إعادة تعيين كلمة المرور (employees.edit)
+// POST   /api/users/:id   تعيين كلمة مرور جديدة يحددها المدير (employees.edit)
+// DELETE /api/users/:id   حذف الموظف (مدير النظام فقط)
 // =====================================================
 
 import { json, fail, readBody, toId } from '../../../lib/http.js';
-import { hashPassword, tempPassword } from '../../../lib/crypto.js';
+import { hashPassword } from '../../../lib/crypto.js';
 import {
   requirePerm,
   permissionStatements,
@@ -221,27 +222,70 @@ export async function onRequestPost({ request, params, env, data }) {
   if (target.role === 'admin' && actor.role !== 'admin') {
     return fail('لا يمكنك إعادة تعيين كلمة مرور مدير النظام', 403);
   }
-  if (target.id === actor.id) {
-    return fail('استخدم صفحة تغيير كلمة المرور لحسابك الشخصي');
-  }
+  const body = await readBody(request);
+  const passError = v.passwordProblem(body && body.password);
+  if (passError) return fail(passError);
 
-  const password = tempPassword();
-  const hash = await hashPassword(password);
+  const hash = await hashPassword(body.password);
 
   await db.batch([
     db.prepare(
-      `UPDATE users SET password_hash = ?, must_change_password = 1,
+      `UPDATE users SET password_hash = ?, must_change_password = 0,
          failed_attempts = 0, locked_until = NULL WHERE id = ?`
     ).bind(hash, target.id),
     db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(target.id),
     auditStatement(
       db,
       actor,
-      'إعادة تعيين كلمة المرور',
+      'تعيين كلمة مرور جديدة',
       target.full_name,
       request
     )
   ]);
 
-  return json({ username: target.username, temp_password: password });
+  return json({ ok: true });
+}
+
+// حذف موظف نهائياً (مدير النظام فقط)
+export async function onRequestDelete({ request, params, env, data }) {
+  const db = env.DB;
+  const actor = data.user;
+
+  if (actor.role !== 'admin') {
+    return fail('حذف الموظفين متاح لمدير النظام فقط', 403);
+  }
+
+  const id = toId(params.id);
+  const target = id && (await loadUser(db, id));
+  if (!target) return fail('الموظف غير موجود', 404);
+  if (target.id === actor.id) return fail('لا يمكنك حذف حسابك بنفسك');
+  if (target.role === 'admin' && (await otherActiveAdmins(db, target.id)) === 0) {
+    return fail('يجب أن يبقى في النظام مدير نشط واحد على الأقل');
+  }
+
+  // فك ارتباط الموظف بالسجلات الأخرى ثم حذفه
+  // (الجلسات والصلاحيات وسجلات امتثاله تُحذف تلقائياً معه)
+  const unlink = [
+    ['policies', 'created_by'],
+    ['policy_versions', 'changed_by'],
+    ['policy_assignments', 'assigned_by'],
+    ['compliance_records', 'reviewed_by'],
+    ['incidents', 'reported_by'],
+    ['incidents', 'assigned_to'],
+    ['incident_notes', 'user_id']
+  ].map(([table, col]) =>
+    db.prepare(`UPDATE ${table} SET ${col} = NULL WHERE ${col} = ?`).bind(target.id)
+  );
+
+  await db.batch([
+    auditStatement(db, actor, 'حذف موظف', `${target.full_name} (${target.username})`, request),
+    ...unlink,
+    db.prepare(
+      `DELETE FROM policy_assignments
+       WHERE target_type = 'user' AND target_value = CAST(? AS TEXT)`
+    ).bind(target.id),
+    db.prepare('DELETE FROM users WHERE id = ?').bind(target.id)
+  ]);
+
+  return json({ ok: true });
 }

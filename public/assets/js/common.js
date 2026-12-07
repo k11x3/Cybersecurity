@@ -286,12 +286,6 @@ async function initPage() {
 
   const user = me.user;
 
-  // إلزام تغيير كلمة المرور المؤقتة
-  if (user.must_change_password && page !== 'password') {
-    window.location.href = 'change-password.html';
-    return null;
-  }
-
   renderDock(user, me.pending_ack, page);
   renderTopbar(user, me);
 
@@ -309,13 +303,6 @@ async function initPage() {
 function renderDock(user, pending, page) {
   const dock = document.getElementById('dock');
   if (!dock) return;
-
-  // أثناء الدخول الأول لا يظهر التنقل حتى تُغيَّر كلمة المرور المؤقتة
-  if (user.must_change_password) {
-    dock.remove();
-    document.body.classList.add('no-dock');
-    return;
-  }
 
   const links = NAV_ITEMS
     .filter((item) => hasAny(user, item.perm))
@@ -348,7 +335,7 @@ function renderTopbar(user, me) {
   if (bellBox) {
     const dot = pending ? `<span class="bell-dot">${pending}</span>` : '';
     const title = pending
-      ? `لديك ${pending} سياسة بانتظار الإقرار`
+      ? `لديك ${pending} سياسة تحتاج إجراء منك`
       : 'لا توجد إشعارات جديدة';
     bellBox.innerHTML = `<a class="bell" href="compliance.html" title="${title}"
         aria-label="${title}">${icon('bell')}${dot}</a>`;

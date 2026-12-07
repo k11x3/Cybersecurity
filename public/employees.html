@@ -121,6 +121,11 @@
                    placeholder="ahmed.ali">
             <div class="hint">أحرف إنجليزية وأرقام ونقطة فقط، ولا يمكن تغييره لاحقاً</div>
           </div>
+          <div class="field" id="passField">
+            <label for="uPass">كلمة المرور</label>
+            <input type="text" id="uPass" maxlength="128" dir="ltr" autocomplete="off">
+            <div class="hint">8 أحرف على الأقل وتحتوي أحرفاً وأرقاماً، يدخل بها الموظف مباشرة</div>
+          </div>
           <div class="field">
             <label for="uEmail">البريد الإلكتروني</label>
             <input type="email" id="uEmail" maxlength="120" dir="ltr">
@@ -153,23 +158,27 @@
     </form>
   </dialog>
 
-  <!-- نافذة عرض كلمة المرور المؤقتة -->
-  <dialog class="modal" id="passModal">
-    <div class="modal-head">
-      <h3>كلمة المرور المؤقتة</h3>
-    </div>
-    <div class="modal-body">
-      <p>سلّم البيانات التالية للموظف. لن تظهر كلمة المرور مرة أخرى،
-        وسيُطلب منه تغييرها عند أول دخول.</p>
-      <dl class="detail-list pass-box">
-        <dt>اسم المستخدم</dt><dd><code id="passUser"></code></dd>
-        <dt>كلمة المرور</dt><dd><code id="passValue"></code></dd>
-      </dl>
-    </div>
-    <div class="modal-foot">
-      <button type="button" class="btn btn-secondary" id="copyPass">نسخ</button>
-      <button type="button" class="btn btn-primary" data-close>تم الحفظ</button>
-    </div>
+  <!-- نافذة تعيين كلمة مرور جديدة -->
+  <dialog class="modal form-modal" id="passModal">
+    <form id="passForm" novalidate>
+      <div class="modal-head">
+        <h3 id="passTitle">كلمة مرور جديدة</h3>
+        <button type="button" class="icon-btn" data-close data-icon="close"
+                aria-label="إغلاق"></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-error hidden"></div>
+        <div class="field">
+          <label for="newPass">كلمة المرور الجديدة</label>
+          <input type="text" id="newPass" maxlength="128" dir="ltr" autocomplete="off">
+          <div class="hint">8 أحرف على الأقل وتحتوي أحرفاً وأرقاماً</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="submit" class="btn btn-primary btn-wide" id="passSave">حفظ كلمة المرور</button>
+        <button type="button" class="btn btn-ghost" data-close>إلغاء</button>
+      </div>
+    </form>
   </dialog>
 
   <!-- نافذة نشاط الموظف -->

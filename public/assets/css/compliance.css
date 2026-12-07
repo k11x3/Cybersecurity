@@ -79,3 +79,14 @@
     width: 100%;
   }
 }
+
+/* بانتظار موافقة المسؤول */
+.ack-wait {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.reject-who {
+  font-size: 13.5px;
+  margin-bottom: 12px;
+}

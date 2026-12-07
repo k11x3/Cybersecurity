@@ -6,7 +6,7 @@
 // =====================================================
 
 import { json, fail, readBody } from '../../../lib/http.js';
-import { hashPassword, tempPassword } from '../../../lib/crypto.js';
+import { hashPassword } from '../../../lib/crypto.js';
 import {
   canAny,
   requirePerm,
@@ -97,6 +97,10 @@ export async function onRequestPost({ request, env, data }) {
   if (!department) return fail('يرجى اختيار القسم');
   if (jobTitle === null) return fail('المسمى الوظيفي طويل جداً');
 
+  // كلمة المرور يحددها المدير ويستخدمها الموظف مباشرة
+  const passError = v.passwordProblem(body.password);
+  if (passError) return fail(passError);
+
   // تحديد الدور والصلاحيات
   // غير المدير لا يستطيع إنشاء مدير أو منح صلاحيات
   let role = 'employee';
@@ -118,14 +122,13 @@ export async function onRequestPost({ request, env, data }) {
     return fail('اسم المستخدم أو البريد الإلكتروني مستخدم مسبقاً', 409);
   }
 
-  const password = tempPassword();
-  const hash = await hashPassword(password);
+  const hash = await hashPassword(body.password);
 
   const result = await db
     .prepare(
       `INSERT INTO users (full_name, username, email, password_hash, role,
          department, job_title, must_change_password)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 1)`
+       VALUES (?, ?, ?, ?, ?, ?, ?, 0)`
     )
     .bind(fullName, username, mail, hash, role, department, jobTitle)
     .run();
@@ -143,6 +146,5 @@ export async function onRequestPost({ request, env, data }) {
     )
   ]);
 
-  // كلمة المرور المؤقتة تُرجع مرة واحدة فقط لعرضها للمدير
-  return json({ id: newId, username, temp_password: password }, 201);
+  return json({ id: newId, username }, 201);
 }
