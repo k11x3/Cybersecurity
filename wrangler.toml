@@ -15,5 +15,5 @@ compatibility_date = "2024-09-23"
 [[d1_databases]]
 binding = "DB"
 database_name = "hasin-db"
-database_id = "ضع-معرف-قاعدة-البيانات-هنا"
+database_id = "96d4df05-7876-4691-9e3a-7629819f3252"
 migrations_dir = "migrations"
