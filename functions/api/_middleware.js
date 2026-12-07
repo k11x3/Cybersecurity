@@ -2,12 +2,14 @@
 // وسيط مشترك لجميع مسارات /api
 // - حماية من الطلبات القادمة من مواقع أخرى
 // - التحقق من الجلسة وتحميل المستخدم الحالي
+// - تهيئة قاعدة البيانات تلقائياً عند أول تشغيل
 // - إلزام تغيير كلمة المرور المؤقتة قبل أي عملية
 // =====================================================
 
 import { fail } from '../../lib/http.js';
 import { getCookie } from '../../lib/http.js';
 import { COOKIE_NAME, userFromToken } from '../../lib/auth.js';
+import { ensureReady } from '../../lib/bootstrap.js';
 
 // المسارات التي لا تحتاج تسجيل دخول
 const PUBLIC_PATHS = ['/api/auth/login', '/api/setup'];
@@ -38,6 +40,9 @@ export async function onRequest(context) {
   }
 
   try {
+    // تهيئة الجداول والحسابات تلقائياً عند أول طلب
+    await ensureReady(env.DB);
+
     if (PUBLIC_PATHS.includes(path)) {
       return await context.next();
     }
